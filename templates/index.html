@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PyGate</title>
+</head>
+<body>
+    <h1>PyGate Products</h1>
+
+    <table border="1" id="products">
+        <thead>
+            <tr><th>ID</th><th>Name</th><th>Price</th><th>Stock</th></tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <h2>Place order</h2>
+    <input id="pid" placeholder="Product ID">
+    <input id="qty" placeholder="Quantity">
+    <button id="orderBtn">Order</button>
+    <p id="msg"></p>
+
+    <script>
+        async function loadProducts() {
+            const res = await fetch("/products");
+            const items = await res.json();
+            const body = document.querySelector("#products tbody");
+            body.innerHTML = "";
+            for (const p of items) {
+                body.innerHTML += "<tr><td>" + p.id + "</td><td>" + p.name +
+                    "</td><td>" + p.price + "</td><td>" + p.stock + "</td></tr>";
+            }
+        }
+
+        async function placeOrder() {
+            const res = await fetch("/orders", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    product_id: Number(document.getElementById("pid").value),
+                    quantity: Number(document.getElementById("qty").value)
+                })
+            });
+            const data = await res.json();
+            const msg = document.getElementById("msg");
+            if (res.ok) {
+                msg.textContent = "Order " + data.order_id + " placed. Total: " + data.total;
+            } else {
+                msg.textContent = "Error: " + data.error;
+            }
+            loadProducts();
+        }
+
+        document.getElementById("orderBtn").addEventListener("click", placeOrder);
+        loadProducts();
+    </script>
+</body>
+</html>
